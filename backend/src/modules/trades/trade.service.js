@@ -1,18 +1,21 @@
 import Trade from "./trade.model.js";
 import { validateTradeBusinessRules } from "./trade-business-rules.js";
 import { calculateTradeMetrics } from "./trade-calculator.js";
+import { pickTradeFields } from "./trade-fields.js";
 import ApiError from "../../utils/ApiError.js";
 import { toTradeResponse } from "./trade.mapper.js";
 import { uploadImage } from "../../services/cloudinary.service.js";
 
 // Create a new trade
 export const createTrade = async (tradeData, userId) => {
-  validateTradeBusinessRules(tradeData);
+  const writableTradeData = pickTradeFields(tradeData);
 
-  const metrics = calculateTradeMetrics(tradeData);
+  validateTradeBusinessRules(writableTradeData);
+
+  const metrics = calculateTradeMetrics(writableTradeData);
 
   const trade = await Trade.create({
-    ...tradeData,
+    ...writableTradeData,
     ...metrics,
     user: userId,
   });
@@ -155,9 +158,11 @@ export const updateTrade = async (tradeId, userId, tradeData) => {
     throw new ApiError(404, "Trade not found");
   }
 
+  const writableTradeData = pickTradeFields(tradeData);
+
   const updatedTradeData = {
     ...trade.toObject(),
-    ...tradeData,
+    ...writableTradeData,
   };
 
   validateTradeBusinessRules(updatedTradeData);
@@ -165,7 +170,7 @@ export const updateTrade = async (tradeId, userId, tradeData) => {
   const metrics = calculateTradeMetrics(updatedTradeData);
 
   trade.set({
-    ...tradeData,
+    ...writableTradeData,
     ...metrics,
   });
 
