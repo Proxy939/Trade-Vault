@@ -1,6 +1,7 @@
 import { body } from "express-validator";
 import { query } from "express-validator";
 import { TRADE_SEGMENTS, TRADE_DIRECTIONS } from "./trade.constants.js";
+import { MAX_TRADE_SEARCH_LENGTH } from "./trade-search.js";
 
 export const createTradeValidator = [
   body("tradeDate").isISO8601().withMessage("Trade date must be a valid date"),
@@ -190,4 +191,14 @@ export const getTradesValidator = [
     .isInt({ min: 1, max: 100 })
     .withMessage("Limit must be between 1 and 100")
     .toInt(),
+
+  query("search")
+    .optional({ values: "falsy" })
+    .isString()
+    .withMessage("Search must be a string")
+    .trim()
+    .isLength({ max: MAX_TRADE_SEARCH_LENGTH })
+    .withMessage(
+      `Search cannot exceed ${MAX_TRADE_SEARCH_LENGTH} characters`,
+    ),
 ];
