@@ -2,6 +2,7 @@ import Trade from "./trade.model.js";
 import { validateTradeBusinessRules } from "./trade-business-rules.js";
 import { calculateTradeMetrics } from "./trade-calculator.js";
 import { pickTradeFields } from "./trade-fields.js";
+import { buildTradeSearchFilter } from "./trade-search.js";
 import ApiError from "../../utils/ApiError.js";
 import { toTradeResponse } from "./trade.mapper.js";
 import { uploadImage } from "../../services/cloudinary.service.js";
@@ -59,45 +60,10 @@ export const getTrades = async (userId, page = 1, limit = 10, filters = {}) => {
     }
   }
 
-  if (filters.search) {
-    query.$or = [
-      {
-        symbol: {
-          $regex: filters.search,
-          $options: "i",
-        },
-      },
-      {
-        strategy: {
-          $regex: filters.search,
-          $options: "i",
-        },
-      },
-      {
-        marketCondition: {
-          $regex: filters.search,
-          $options: "i",
-        },
-      },
-      {
-        status: {
-          $regex: filters.search,
-          $options: "i",
-        },
-      },
-      {
-        direction: {
-          $regex: filters.search,
-          $options: "i",
-        },
-      },
-      {
-        segment: {
-          $regex: filters.search,
-          $options: "i",
-        },
-      },
-    ];
+  const searchFilter = buildTradeSearchFilter(filters.search);
+
+  if (searchFilter) {
+    query.$or = searchFilter;
   }
 
   const allowedSortFields = ["tradeDate", "netPnL", "rMultiple", "createdAt"];
